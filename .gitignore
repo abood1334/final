@@ -1,0 +1,75 @@
+# Data directory - excluded from repository
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+ENV/
+env/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb_checkpoints/
+
+# Results (optional - uncomment if you want to exclude)
+# Results/
+
+# Temporary files
+*.tmp
+*.log
+*.bak
+*.cache
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Node modules (for contracts)
+node_modules/
+
+# Hardhat artifacts (already in api/contracts/.gitignore)
+api/contracts/artifacts/
+api/contracts/cache/
+
+# ZIP files (if you don't want to commit them)
+*.zip
+
+# Environment variables
+.env
+.env.local
+
+# Model files (optional - uncomment if models are too large)
+# *.pth
+# *.pkl
+# *.joblib

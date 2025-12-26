@@ -1,0 +1,101 @@
+{
+  "model": {
+    "som": {
+      "map_size": [
+        10,
+        10
+      ],
+      "learning_rate": 0.005,
+      "sigma": 1.5,
+      "lattice": "hexagonal",
+      "decay_function": "exponential",
+      "num_iterations": 10000,
+      "loss_weights": {
+        "alpha": 0.8,
+        "beta": 0.2
+      },
+      "input_dim": 37
+    },
+    "autoencoder": {
+      "latent_dim": 32,
+      "hidden_dims": [
+        128,
+        64
+      ],
+      "activation": "relu",
+      "dropout": 0.2,
+      "sparsity_penalty": "1e-5",
+      "l2_penalty": "1e-4",
+      "input_dim": 37
+    },
+    "attention": {
+      "reduction_ratio": 8,
+      "dropout": 0.3,
+      "num_heads": 4,
+      "input_dim": 37
+    },
+    "dbn": {
+      "hidden_dims": [
+        64,
+        32
+      ],
+      "rbm_epochs": 50,
+      "fine_tune_epochs": 100,
+      "learning_rate": 0.001,
+      "input_dim": 32,
+      "num_classes": 10
+    }
+  },
+  "training": {
+    "batch_size": 512,
+    "max_epochs": 100,
+    "learning_rate": 0.001,
+    "weight_decay": 0,
+    "gradient_accumulation_steps": 1,
+    "mixed_precision": true,
+    "reconstruction_weight": 0.3,
+    "clustering_weight": 0.2,
+    "classification_weight": 0.5,
+    "learning_rate_scheduler": {
+      "type": "none",
+      "patience": 10,
+      "factor": 0.5
+    },
+    "early_stopping": {
+      "patience": 20,
+      "min_delta": 1e-05
+    }
+  },
+  "pso": {
+    "enabled": false,
+    "n_particles": 30,
+    "max_iterations": 100,
+    "w": 0.7,
+    "c1": 1.5,
+    "c2": 1.5
+  },
+  "evaluation": {
+    "metrics": [
+      "accuracy",
+      "precision",
+      "recall",
+      "f1_score",
+      "confusion_matrix",
+      "roc_auc"
+    ],
+    "save_predictions": true,
+    "save_probabilities": true
+  },
+  "logging": {
+    "level": "INFO",
+    "log_file": null,
+    "log_training_progress": true,
+    "log_validation_metrics": true
+  },
+  "save": {
+    "base_dir": "Results",
+    "dataset": null,
+    "model_type": null,
+    "auto_create_path": true
+  }
+}

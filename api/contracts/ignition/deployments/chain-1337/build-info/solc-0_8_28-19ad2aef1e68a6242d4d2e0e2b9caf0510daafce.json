@@ -1,0 +1,39 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_28-19ad2aef1e68a6242d4d2e0e2b9caf0510daafce",
+  "solcVersion": "0.8.28",
+  "solcLongVersion": "0.8.28+commit.7893614a",
+  "userSourceNameMap": {
+    "contracts/AttackRegistry.sol": "project/contracts/AttackRegistry.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "cancun",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode",
+            "evm.deployedBytecode",
+            "evm.methodIdentifiers",
+            "metadata"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/AttackRegistry.sol": {
+        "content": "// contracts/contracts/AttackRegistry.sol\n// SPDX-License-Identifier: MIT\npragma solidity ^0.8.28;\n\ncontract AttackRegistry {\n    struct AttackRecord {\n        uint256 timestamp;\n        string attackType;\n        uint256 confidence;\n        string sourceIp;\n        string targetIp;\n        address validator;\n        bool verified;\n    }\n    \n    mapping(bytes32 => AttackRecord) public attacks;\n    bytes32[] public attackIds;\n    \n    event AttackRecorded(\n        bytes32 indexed attackId,\n        string attackType,\n        uint256 timestamp,\n        uint256 confidence\n    );\n    \n    event AttackVerified(\n        bytes32 indexed attackId,\n        address validator\n    );\n    \n    function recordAttack(\n        uint256 _timestamp,\n        string memory _attackType,\n        uint256 _confidence,\n        string memory _sourceIp,\n        string memory _targetIp\n    ) external returns (bytes32) {\n        bytes32 attackId = keccak256(\n            abi.encodePacked(\n                _timestamp,\n                _attackType,\n                _sourceIp,\n                _targetIp,\n                block.timestamp,\n                msg.sender\n            )\n        );\n        \n        attacks[attackId] = AttackRecord({\n            timestamp: _timestamp,\n            attackType: _attackType,\n            confidence: _confidence,\n            sourceIp: _sourceIp,\n            targetIp: _targetIp,\n            validator: address(0),\n            verified: false\n        });\n        \n        attackIds.push(attackId);\n        \n        emit AttackRecorded(attackId, _attackType, _timestamp, _confidence);\n        \n        return attackId;\n    }\n    \n    function verifyAttack(bytes32 _attackId) external {\n        require(attacks[_attackId].timestamp > 0, \"Attack not found\");\n        require(!attacks[_attackId].verified, \"Attack already verified\");\n        \n        attacks[_attackId].validator = msg.sender;\n        attacks[_attackId].verified = true;\n        \n        emit AttackVerified(_attackId, msg.sender);\n    }\n    \n    function getAttackCount() external view returns (uint256) {\n        return attackIds.length;\n    }\n    \n    function getAttackIds(uint256 _offset, uint256 _limit) \n        external \n        view \n        returns (bytes32[] memory) \n    {\n        require(_offset < attackIds.length, \"Offset out of bounds\");\n        \n        uint256 end = _offset + _limit;\n        if (end > attackIds.length) {\n            end = attackIds.length;\n        }\n        \n        bytes32[] memory result = new bytes32[](end - _offset);\n        for (uint256 i = _offset; i < end; i++) {\n            result[i - _offset] = attackIds[i];\n        }\n        \n        return result;\n    }\n}"
+      }
+    }
+  }
+}

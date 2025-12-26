@@ -1,0 +1,426 @@
+# Model Configuration
+# All settings used by hybrid_model.py
+
+hybrid_model:
+  # إعدادات المكونات (Model Components)
+  model:
+    # Self-Organizing Map (SOM)
+    som:
+      map_size: [10, 10]          # حجم خريطة SOM (height, width) - سيتم تحويله تلقائياً إلى tuple
+      learning_rate: 0.005           # معدل التعلم (0.001 - 1.0)
+      sigma: 1.5                  # نصف قطر الجوار (0.1 - 10.0)
+      lattice: "hexagonal"         # نوع الشبكة: "square" أو "hexagonal"
+      decay_function: "exponential" # دالة التدهور: "exponential", "linear", "inverse"
+      num_iterations: 10000         # عدد التكرارات للتدريب (يستخدم في fit())
+      loss_weights:                # أوزان خسارة SOM
+        alpha: 0.8                 # وزن BMU distance
+        beta: 0.2                  # وزن U-matrix error
+    
+    # AutoEncoder
+    autoencoder:
+      latent_dim: 32               # البعد المخفي (2 - 512)
+      hidden_dims: [128, 64]        # أبعاد الطبقات المخفية
+      activation: "relu"     # دالة التفعيل: "relu", "tanh", "sigmoid", "leaky_relu"
+      dropout: 0.2                 # معدل Dropout (0.0 - 0.9)
+      sparsity_penalty: 1e-5     # معامل Sparsity Regularization
+      l2_penalty: 1e-4           # معامل L2 Regularization
+    
+    # Attention Mechanism
+    attention:
+      reduction_ratio: 8          # نسبة التخفيض (2 - 32)
+      dropout: 0.3                 # معدل Dropout (0.0 - 0.5)
+      num_heads: 4                 # عدد رؤوس الانتباه (غير مستخدم حالياً، PaperAttention يستخدم single-head)
+    
+    # Deep Belief Network (DBN)
+    dbn:
+      hidden_dims: [64, 32]        # أبعاد الطبقات المخفية
+      rbm_epochs: 50               # عدد epochs لتدريب RBM (1 - 1000)
+      fine_tune_epochs: 100         # عدد epochs للـ Fine-tuning
+      learning_rate: 0.001          # معدل التعلم (0.0001 - 0.1)
+  
+  # إعدادات التدريب (Training Configuration)
+  training:
+    batch_size: 512                 # حجم الدفعة
+    max_epochs: 100                  # الحد الأقصى لعدد العصور
+    learning_rate: 0.001            # معدل التعلم
+    weight_decay: 0           # معامل Weight Decay (L2 regularization)
+    
+    # Gradient Accumulation و Mixed Precision
+    gradient_accumulation_steps: 1  # عدد خطوات تراكم التدرج
+    mixed_precision: true          # تفعيل Mixed Precision Training
+    
+    # # أوزان الخسارة (Loss Weights)
+    # reconstruction_weight: 0.33     # وزن خسارة إعادة البناء (AutoEncoder)
+    # clustering_weight: 0.33         # وزن خسارة التجميع (SOM)
+    # classification_weight: 0.34     # وزن خسارة التصنيف (DBN)
+        # أوزان الخسارة (Loss Weights)
+    reconstruction_weight: 0.33     # وزن خسارة إعادة البناء (AutoEncoder)
+    clustering_weight: 0.33         # وزن خسارة التجميع (SOM)
+    classification_weight: 0.34     # وزن خسارة التصنيف (DBN)
+    # جدولة معدل التعلم (Learning Rate Scheduler)
+    learning_rate_scheduler:
+      type: "reduce_on_plateau"                  # نوع الجدولة: "none", "cosine", "reduce_on_plateau"
+      patience: 10                  # الصبر لـ reduce_on_plateau
+      factor: 0.5                   # عامل التخفيض لـ reduce_on_plateau
+    
+    # الوقف المبكر (Early Stopping)
+    early_stopping:
+      patience: 20                  # عدد العصور بدون تحسن
+      min_delta: 0.00001              # الحد الأدنى للتحسن
+  
+  # إعدادات PSO (Particle Swarm Optimization) - اختياري
+  pso:
+    enabled: false                  # تفعيل PSO
+    n_particles: 30                # عدد الجزيئات
+    max_iterations: 100             # الحد الأقصى للتكرارات
+    w: 0.7                          # معامل القصور الذاتي
+    c1: 1.5                         # معامل التعلم الشخصي
+    c2: 1.5                         # معامل التعلم الاجتماعي
+  
+  # إعدادات التقييم (Evaluation Configuration)
+  evaluation:
+    metrics:                        # المقاييس المطلوبة
+      - "accuracy"
+      - "precision"
+      - "recall"
+      - "f1_score"
+      - "confusion_matrix"
+      - "roc_auc"
+    save_predictions: true          # حفظ التنبؤات
+    save_probabilities: true        # حفظ الاحتمالات
+  
+  # إعدادات التسجيل (Logging Configuration)
+  logging:
+    level: "INFO"                   # مستوى التسجيل: "DEBUG", "INFO", "WARNING", "ERROR"
+    log_file: null                  # مسار ملف السجل (null = console only)
+    log_training_progress: true     # تسجيل تقدم التدريب
+    log_validation_metrics: true    # تسجيل مقاييس التحقق
+  
+  # إعدادات الحفظ (Save Configuration)
+  save:
+    base_dir: "Results"              # المجلد الأساسي للحفظ
+    dataset: null                    # اسم مجموعة البيانات (null = سيتم تحديده تلقائياً)
+    model_type: null                 # نوع النموذج: "binary" أو "multi-class" (null = سيتم تحديده تلقائياً)
+    auto_create_path: true           # إنشاء المسار تلقائياً بناءً على dataset و model_type
+
+# =========================
+# API Configuration
+# =========================
+api:
+  # إعدادات تحميل النموذج (Model Loading)
+  model:
+    dataset: "UNSW-NB15"             # اسم مجموعة البيانات
+    model_type: "multi-class"         # نوع النموذج: "binary" أو "multi-class"
+    base_dir: "Results"               # المجلد الأساسي للحفظ
+    device: "cpu"                     # الجهاز: "cpu" أو "cuda"
+  
+  # إعدادات المعالج (Preprocessor)
+  preprocessor:
+    dataset_name: "UNSW-NB15"        # اسم مجموعة البيانات للمعالج
+  
+  # إعدادات Blockchain (اختياري)
+  blockchain:
+    enabled: false                    # تفعيل Blockchain
+    # يمكن إضافة إعدادات blockchain هنا أو في قسم blockchain الرئيسي
+  
+  # إعدادات الكشف (Detection)
+  detection:
+    anomaly_threshold: 0.5            # عتبة الشذوذ
+    confidence_threshold: 0.5          # عتبة الثقة
+    blockchain_enabled: false          # تفعيل Blockchain في الكشف
+    auto_verify: false                # التحقق التلقائي
+    alert_on_high_confidence: true    # تنبيه عند ثقة عالية
+    alert_on_critical: true           # تنبيه عند حالات حرجة
+    batch_size: 32                    # حجم الدفعة
+    max_queue_size: 1000              # الحد الأقصى لحجم الطابور
+    enable_async_processing: true     # تفعيل المعالجة غير المتزامنة
+    device: "cpu"                      # الجهاز: "cpu" أو "cuda"
+
+# Common configurations for all datasets
+common:
+  # Base path for all datasets
+  base_path: "./data"
+  
+  # Common preprocessing settings
+  preprocessing:
+    normalize: true
+    handle_imbalance: true
+    remove_duplicates: true
+    remove_constant_features: true
+    remove_correlated_features: true
+    
+  # Feature selection parameters
+  feature_selection:
+    multicollinearity_threshold: 0.95
+    min_variance_threshold: 0.01
+    
+  # Data splitting ratios
+  train_ratio: 0.7
+  val_ratio: 0.15
+  test_ratio: 0.15
+
+# Global flag to activate exact paper replication behaviour (per paper)
+# Used by hybrid_model.py to control training behavior
+replication_mode: false
+
+# Dataset Configurations
+
+# =========================
+# NSL-KDD
+# =========================
+NSL-KDD:
+  # File paths (relative to data/NSL-KDD/raw/)
+  train_file: KDDTrain+.txt
+  test_file: KDDTest+.txt
+  
+  # Column names for NSL-KDD dataset
+  columns:
+    - duration
+    - protocol_type
+    - service
+    - flag
+    - src_bytes
+    - dst_bytes
+    - land
+    - wrong_fragment
+    - urgent
+    - hot
+    - num_failed_logins
+    - logged_in
+    - num_compromised
+    - root_shell
+    - su_attempted
+    - num_root
+    - num_file_creations
+    - num_shells
+    - num_access_files
+    - num_outbound_cmds
+    - is_host_login
+    - is_guest_login
+    - count
+    - srv_count
+    - serror_rate
+    - srv_serror_rate
+    - rerror_rate
+    - srv_rerror_rate
+    - same_srv_rate
+    - diff_srv_rate
+    - srv_diff_host_rate
+    - dst_host_count
+    - dst_host_srv_count
+    - dst_host_same_srv_rate
+    - dst_host_diff_srv_rate
+    - dst_host_same_src_port_rate
+    - dst_host_srv_diff_host_rate
+    - dst_host_serror_rate
+    - dst_host_srv_serror_rate
+    - dst_host_rerror_rate
+    - dst_host_srv_rerror_rate
+    - class
+    - difficulty
+
+  target_column: label
+  binary_target_column: label_binary   # optional
+  attack_type_column: attack_type      # optional
+
+  # Columns to drop before feature extraction
+  drop_columns:
+    - id
+    - timestamp
+    - difficulty
+  
+  # If you want explicit typing (optional)
+  feature_types:
+    numeric: []
+    categorical: []
+    binary: []
+
+  # Preprocessing controls
+  preprocessing:
+    remove_duplicates: false
+
+    enable_imputation: false
+    imputation_method: simple          # simple | knn | iterative
+    imputation_neighbors: 5
+    add_missing_indicators: false
+
+    # categorical encoding strategy
+    categorical_encoding: label        # label | target
+
+    enable_feature_selection: true
+    remove_constant_features: true
+    remove_correlated_features: true
+
+    enable_scaling: true
+    scaling_method: minmax           # standard | minmax | robust
+  
+  # Dataset-specific override for imbalance (optional)
+  class_imbalance:
+    enabled: true
+    method: smoteenn
+    balance_validation: true
+  # Optional override split ratios
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+
+  # Binary label mapping for anomaly detection outputs
+  binary_labels:
+    normal: ["normal"]
+    attack: []
+
+# =========================
+# UNSW-NB15
+# =========================
+UNSW-NB15:
+  target_column: attack_cat
+  binary_target_column: label_binary   # optional if your dataset has it
+  attack_type_column: attack_cat       # common in UNSW-NB15
+  
+  drop_columns:
+    - id
+    - label
+    # - proto
+    # - state
+    # - service
+  
+  feature_types:
+    numeric: []
+    categorical: []
+    binary: []
+  
+  preprocessing:
+    remove_duplicates: true
+
+    enable_imputation: false
+    imputation_method: simple
+    imputation_neighbors: 5
+    add_missing_indicators: false
+
+    categorical_encoding: label        # label | target
+
+    enable_feature_selection: true
+    remove_constant_features: true
+    remove_correlated_features: true
+
+    enable_scaling: true
+    scaling_method: minmax     # minmax Standard  
+  
+  class_imbalance:
+    enabled: true
+    method: smoteenn
+    balance_validation: true
+    
+  
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  
+  binary_labels:
+    normal: ["normal", "benign"]
+    attack: []
+  
+# =========================
+# CICIoT2023
+# =========================
+CICIoT2023:
+  target_column: label
+  binary_target_column: label_binary
+  attack_type_column: attack_type
+  
+  drop_columns:
+    - flow_id
+    - timestamp
+  
+  feature_types:
+    numeric: []
+    categorical: []
+    binary: []
+  
+  preprocessing:
+    remove_duplicates: true
+
+    enable_imputation: false
+    imputation_method: knn
+    imputation_neighbors: 5
+    add_missing_indicators: true
+
+    categorical_encoding: label
+
+    enable_feature_selection: true
+    remove_constant_features: true
+    remove_correlated_features: true
+
+    enable_scaling: true
+    scaling_method: robust
+  
+  class_imbalance:
+    enabled: false
+    method: smote_tomek
+
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  
+  binary_labels:
+    normal: ["normal", "benign"]
+    attack: []
+  
+# Blockchain Configuration
+
+blockchain:
+  enabled: true
+  network: "hardhat"  # Hardhat local node
+  rpc_url: "http://127.0.0.1:8545"  # Hardhat node default port
+  contract_address: "0x8626f6940E2eb28930eFb4CeF49B2d1F2C9C1199"  # سيتم تحديثه بعد نشر العقد
+  contract_abi: "api/contracts/artifacts/contracts/AttackRegistry.sol/AttackRegistry.json"
+  private_key: "0xdf57089febbacf7ba0bc227dafbffa9fc08a93fdc68e1e42411a14efcf23656e"  # Account #19 من Hardhat node
+  gas_limit: 500000      # مخفض من 30 مليون إلى 500 ألف
+  gas_price: 1000000000  # مخفض من 2 Gwei إلى 1 Gwei
+  encrypt_sensitive_data: true
+  
+
+    
+
+detection:
+
+  anomaly_threshold: 0.5
+  confidence_threshold: 0.5 # رفعت إلى 0.7 لتقليل False Positives
+  
+
+  batch_size: 32
+  max_queue_size: 1000
+  enable_async_processing: true
+  device: "cpu"
+
+  alert_on_high_confidence: true  # إرسال للثقة العالية والمتوسطة (≥ 0.4)
+  alert_on_critical: true         # إرسال للحرجة (≥ 0.9)
+
+  blockchain_enabled: true   # مفعّل ✅ (Hardhat node يعمل)
+  auto_verify: false
+
+  # Hybrid Anomaly Detection settings (AE + SOM only)
+  anomaly_detection:
+    weights:
+      alpha: 0.5   # وزن AutoEncoder (0.0 - 1.0)
+      beta: 0.5    # وزن SOM (0.0 - 1.0)
+      # ملاحظة: alpha + beta يجب أن يساوي 1.0 تقريباً
+    som_features:
+      use_all_features: true  # استخدام جميع SOM features (3) بدلاً من BMU distance فقط
+      weights:
+        distance: 0.5   # وزن BMU distance
+        u_matrix: 0.3   # وزن U-matrix error
+        margin: 0.2     # وزن margin score
+
+
+email:
+  enabled: true
+  smtp_host: "smtp.gmail.com"
+  smtp_port: 465
+  username: "bdalrhmnahmdftah11@gmail.com"
+  password: "pckc wjpw ksnr woui"
+  from_email: "bdalrhmnahmdftah11@gmail.com"
+  to_emails: ["combtmp+aycde@gmail.com"]
+  use_ssl: true
+  use_starttls: false
+

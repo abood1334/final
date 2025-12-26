@@ -1,0 +1,16 @@
+Create a hybrid deep learning model architecture diagram with 4 components arranged horizontally:
+
+1. Autoencoder (Left, Teal #3FA7A1): Encoder d→128→64→32, Latent Space z∈R^32, Decoder 32→64→128→d. Output: Latent z (32-dim).
+
+2. SOM (Center-Left, Teal #3FA7A1): 10×10 grid, 100 neurons. Input: Latent z (32-dim). BMU: arg min ||z-w_i||. Output: SOM features.
+
+3. Attention (Center-Right, Teal #3FA7A1): Global Pooling → Bottleneck 32→4→32 → Sigmoid. Input: Latent z (32-dim, same as SOM). Output: Attended Features h̃ (32-dim).
+
+4. DBN (Right, Teal #3FA7A1): RBM1 (32→256) → RBM2 (256→128) → RBM3 (128→64) → Softmax (K classes). Input: Attended Features h̃ (32-dim). Output: Class Probabilities p.
+
+Data Flow (Solid arrows): Input → Autoencoder → Latent z → [SOM (parallel) + Attention (parallel)] → Attention output → DBN → Output.
+
+Loss Function (Bottom, Orange #FFE0B2): L_total = λ_CE·L_CE + λ_AE·L_AE + λ_SOM·L_SOM where λ_CE=1.0, λ_AE=0.5, λ_SOM=0.5.
+
+All components use Teal #3FA7A1. Show dimensions on arrows: d → 32 → 32 → 32 → K.
+
